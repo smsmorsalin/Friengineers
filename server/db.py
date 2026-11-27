@@ -19,6 +19,7 @@ import secrets
 import sqlite3
 import time
 from pathlib import Path
+from typing import List, Optional
 
 from .seed_data import DEFAULT_ADMIN, DEFAULT_CONTENT
 
@@ -42,7 +43,7 @@ def _connect():
     return conn
 
 
-def hash_password(password: str, salt: bytes | None = None) -> str:
+def hash_password(password: str, salt: Optional[bytes] = None) -> str:
     salt = salt or secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac(
         "sha256", password.encode("utf-8"), salt, _PBKDF2_ITERATIONS
@@ -354,7 +355,7 @@ def add_message(name: str, email: str, subject: str, body: str) -> int:
         conn.close()
 
 
-def list_messages() -> list[dict]:
+def list_messages() -> List[dict]:
     conn = _connect()
     try:
         rows = conn.execute(
@@ -378,7 +379,7 @@ def delete_message(message_id: int) -> bool:
 # --------------------------------------------------------------------------
 # Employee directory
 # --------------------------------------------------------------------------
-def list_employees() -> list[dict]:
+def list_employees() -> List[dict]:
     conn = _connect()
     try:
         rows = conn.execute("SELECT * FROM employees ORDER BY name COLLATE NOCASE").fetchall()
